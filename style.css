@@ -212,8 +212,74 @@ nav {
 .nav-top-tools {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 14px;
   margin: 0 40px 30px;
+}
+
+.theme-control {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-right: 28px;
+}
+
+.music-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-icon {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  opacity: 0.45;
+  transition: color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+}
+
+.theme-icon--active {
+  color: var(--accent-1);
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.music-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  background: var(--surface-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: 10px;
+  animation: musicHintPulse 2.2s ease-in-out infinite;
+}
+
+.music-hint i {
+  color: var(--accent-1);
+  font-size: 0.85rem;
+}
+
+.music-hint.is-hidden {
+  display: none;
+}
+
+@keyframes musicHintPulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  50% {
+    opacity: 0.72;
+    transform: translateX(2px);
+  }
 }
 
 .toggle {
@@ -611,7 +677,7 @@ h1 {
 
 .profil {
   width: 320px;
-  height: 320px;
+  height: 450px;
   object-fit: cover;
   border-radius: 30px;
   margin-bottom: 40px;
@@ -843,6 +909,12 @@ body.light-mode .projects .back {
   font-weight: 800;
   color: var(--accent-1);
   text-transform: uppercase;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.red-cardd.compact-title {
+  font-size: 1.45rem;
 }
 
 .back {
@@ -896,6 +968,17 @@ body.light-mode .projects .back {
 .butttons a:hover {
   background: var(--accent-solid);
   border-color: transparent;
+}
+
+.butttons a.github-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.butttons a.github-btn i {
+  font-size: 1.05rem;
 }
 
 /* ===== CONTACT SECTION ===== */
@@ -1065,7 +1148,21 @@ body.light-mode .projects .back {
 
   .nav-top-tools {
     margin: 0;
-    gap: 10px;
+    gap: 8px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .music-hint span {
+    display: none;
+  }
+
+  .music-hint {
+    padding: 0;
+    border: none;
+    background: transparent;
+    animation: none;
   }
 
   .toggle {
