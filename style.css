@@ -63,10 +63,9 @@ html[data-theme="dark"] {
   --orb-3: rgba(8, 145, 178, 0.8);
   --orb-4: rgba(219, 39, 119, 0.62);
   --menu-bg: linear-gradient(150deg, rgba(30, 40, 72, 0.94), rgba(14, 20, 40, 0.92));
-  --base-grad: radial-gradient(120% 90% at 15% 0%, #12224d 0%, transparent 55%),
-               radial-gradient(110% 90% at 90% 12%, #241254 0%, transparent 55%),
-               radial-gradient(90% 70% at 50% 108%, #2a0f33 0%, transparent 60%),
-               linear-gradient(180deg, #070b1a 0%, #04060e 45%, #0a081e 100%);
+  --base-grad: radial-gradient(120% 90% at 15% 0%, #101c3f 0%, transparent 55%),
+               radial-gradient(110% 90% at 90% 12%, #1c1140 0%, transparent 55%),
+               linear-gradient(180deg, #070b1a 0%, #05070f 45%, #090a1c 100%);
 }
 
 html[data-theme="light"] {
@@ -192,38 +191,6 @@ body {
 @keyframes drift-2 { to { transform: translate(-6vmax, 8vmax) scale(0.92); } }
 @keyframes drift-3 { to { transform: translate(-8vmax, -6vmax) scale(1.15); } }
 
-/* Moroccan zellige lattice framing the edges (identity touch):
-   eight-point-star tile, masked out of the centre so content
-   stays clean, drifting gently against the pointer. */
-.zellige {
-  position: absolute; inset: -12%;
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2796%27%20height%3D%2796%27%20viewBox%3D%270%200%2096%2096%27%20fill%3D%27none%27%20stroke%3D%27%238cb4ff%27%20stroke-width%3D%271%27%3E%3Cpolygon%20points%3D%2748%2C14%2082%2C48%2048%2C82%2014%2C48%27%2F%3E%3Crect%20x%3D%2724%27%20y%3D%2724%27%20width%3D%2748%27%20height%3D%2748%27%2F%3E%3Ccircle%20cx%3D%2748%27%20cy%3D%2748%27%20r%3D%277%27%2F%3E%3Cpolygon%20points%3D%270%2C-14%2014%2C0%200%2C14%20-14%2C0%27%2F%3E%3Cpolygon%20points%3D%2796%2C-14%20110%2C0%2096%2C14%2082%2C0%27%2F%3E%3Cpolygon%20points%3D%270%2C82%2014%2C96%200%2C110%20-14%2C96%27%2F%3E%3Cpolygon%20points%3D%2796%2C82%20110%2C96%2096%2C110%2082%2C96%27%2F%3E%3Ccircle%20cx%3D%270%27%20cy%3D%2748%27%20r%3D%274%27%2F%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%2748%27%20r%3D%274%27%2F%3E%3Ccircle%20cx%3D%2748%27%20cy%3D%270%27%20r%3D%274%27%2F%3E%3Ccircle%20cx%3D%2748%27%20cy%3D%2796%27%20r%3D%274%27%2F%3E%3C%2Fsvg%3E");
-  background-size: 118px 118px;
-  opacity: 0.16;
-  -webkit-mask-image: radial-gradient(ellipse 72% 64% at 50% 46%, transparent 46%, #000 82%);
-          mask-image: radial-gradient(ellipse 72% 64% at 50% 46%, transparent 46%, #000 82%);
-  translate: calc(var(--par-x) * -18px) calc(var(--par-y) * -14px - var(--scroll-p) * 46px);
-  will-change: translate;
-}
-html[data-theme="light"] .zellige { opacity: 0.13; filter: saturate(1.6) brightness(0.72); }
-
-/* cinematic vignette: deepens corners, keeps glass readable */
-.vignette {
-  position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse 88% 78% at 50% 42%, transparent 56%, rgba(2, 4, 14, 0.52) 100%);
-}
-html[data-theme="light"] .vignette {
-  background: radial-gradient(ellipse 88% 78% at 50% 42%, transparent 60%, rgba(70, 90, 150, 0.16) 100%);
-}
-
-/* film grain over the scene for texture (never over content) */
-.grain {
-  position: absolute; inset: 0; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.9%27%20numOctaves%3D%272%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27160%27%20height%3D%27160%27%20filter%3D%27url%28%23n%29%27%20opacity%3D%270.55%27%2F%3E%3C%2Fsvg%3E");
-  opacity: 0.05; mix-blend-mode: overlay;
-}
-html[data-theme="light"] .grain { opacity: 0.035; }
-
 /* canvas particle / ripple layer */
 .bg-canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -233,7 +200,7 @@ html[data-theme="light"] .grain { opacity: 0.035; }
 /* soft liquid light that trails the pointer, refracting through glass */
 .cursor-glow {
   position: absolute; left: 0; top: 0;
-  width: 640px; height: 640px; border-radius: 50%;
+  width: 540px; height: 540px; border-radius: 50%;
   pointer-events: none;
   opacity: var(--glow-opacity);
   will-change: transform, opacity;
@@ -325,8 +292,6 @@ html[data-theme="light"] .glass-strong::before {
   .glass, .glass-chip, .glass-strong { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .orb { opacity: 0.35; }
   .bg-canvas { opacity: 0.3; }
-  .zellige { opacity: 0.05; }
-  .grain { display: none; }
   .cursor-glow { display: none; }
   .glass::before, .glass-strong::before { display: none; }
 }
