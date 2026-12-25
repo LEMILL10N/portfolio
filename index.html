@@ -55,16 +55,20 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Living liquid-glass backdrop: aurora orbs the glass surfaces refract,
-       plus a canvas layer of drifting glass bubbles / light motes and a soft
-       liquid glow that follows the pointer. All decorative: aria-hidden,
-       pointer-events none, calmed by prefers-reduced-motion. -->
+  <!-- Living liquid-glass backdrop: aurora orbs, a Moroccan zellige
+       lattice framing the edges, and a canvas scene of silk ribbons,
+       a neural constellation with data pulses, glass prisms, stars
+       and comets that react to pointer, click and scroll. Decorative:
+       aria-hidden, pointer-events none, calmed by reduced-motion. -->
   <div class="aurora" aria-hidden="true">
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
     <span class="orb orb-3"></span>
     <span class="orb orb-4"></span>
+    <span class="zellige"></span>
     <canvas id="bgCanvas" class="bg-canvas"></canvas>
+    <span class="vignette"></span>
+    <span class="grain"></span>
     <span class="cursor-glow" id="cursorGlow"></span>
   </div>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
