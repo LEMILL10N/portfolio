@@ -1,274 +1,481 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title> it was me A.R</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css">
-  <link rel="preconnect" href="https://www.orangefreesounds.com">
-  <link rel="preload" href="https://www.orangefreesounds.com/wp-content/uploads/2016/10/Elevator-music.mp3" as="audio" type="audio/mpeg">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abdellah Rahil — IT Support &amp; Junior Developer | Casablanca</title>
+  <meta name="description" content="Portfolio of Abdellah Rahil, IT Support specialist and Junior Developer based in Casablanca, Morocco. Laravel, React, helpdesk tools and n8n automation projects." />
+  <meta name="author" content="Abdellah Rahil" />
+  <meta name="theme-color" content="#070b1a" />
+  <link rel="canonical" href="https://itsmeabdo.netlify.app/" />
+  <!-- Open Graph / social sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Abdellah Rahil — IT Support &amp; Junior Developer" />
+  <meta property="og:description" content="Hybrid IT support + junior developer profile from Casablanca: helpdesk systems, Laravel/React web apps and workflow automation." />
+  <meta property="og:url" content="https://itsmeabdo.netlify.app/" />
+  <meta property="og:image" content="https://itsmeabdo.netlify.app/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Abdellah Rahil — IT Support &amp; Junior Developer" />
+  <meta name="twitter:description" content="Helpdesk systems, Laravel/React web apps and n8n automation — based in Casablanca, Morocco." />
+  <meta name="twitter:image" content="https://itsmeabdo.netlify.app/og-image.jpg" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script>
+    /* Apply the saved theme before first paint to avoid a flash. */
+    (function () {
+      try {
+        var saved = localStorage.getItem("ar-theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) { /* localStorage unavailable: keep default dark */ }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Abdellah Rahil",
+    "jobTitle": "IT Support & Junior Developer",
+    "email": "mailto:abdellahrahil503@gmail.com",
+    "image": "https://itsmeabdo.netlify.app/portrait.jpg",
+    "url": "https://itsmeabdo.netlify.app/",
+    "address": { "@type": "PostalAddress", "addressLocality": "Casablanca", "addressCountry": "MA" },
+    "sameAs": [
+      "https://github.com/LEMILL10N",
+      "https://www.linkedin.com/in/abdellah-rahil/"
+    ],
+    "knowsLanguage": ["Arabic", "English", "French"]
+  }
+  </script>
 </head>
-
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-    
-    <!-- 3D Three.js Background Canvas -->
-    <canvas id="bg-canvas"></canvas>
-    <!-- Audio early in body + head preload = less wait before unmute -->
-    <audio id="elevator-music" src="https://www.orangefreesounds.com/wp-content/uploads/2016/10/Elevator-music.mp3" loop preload="auto" playsinline muted></audio>
+  <!-- Living liquid-glass backdrop: aurora orbs the glass surfaces refract,
+       plus a canvas layer of drifting glass bubbles / light motes and a soft
+       liquid glow that follows the pointer. All decorative: aria-hidden,
+       pointer-events none, calmed by prefers-reduced-motion. -->
+  <div class="aurora" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <span class="orb orb-4"></span>
+    <canvas id="bgCanvas" class="bg-canvas"></canvas>
+    <span class="cursor-glow" id="cursorGlow"></span>
+  </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-    <!-- Navigation Section -->
-    <nav>
-        <div class="nav-header">
-            <div class="nav-top-tools">
-                <div class="theme-control">
-                    <i class="fas fa-moon theme-icon theme-icon--active" id="themeIconDark" aria-hidden="true" title="Dark mode"></i>
-                    <div class="toggle">
-                        <label class="switch">
-                            <input type="checkbox" id="modeToggle" />
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-                    <i class="fas fa-sun theme-icon" id="themeIconLight" aria-hidden="true" title="Light mode"></i>
-                </div>
-                <div class="music-control">
-                    <p class="music-hint" id="musicHint" aria-live="polite">
-                        <i class="fas fa-music" aria-hidden="true"></i>
-                        <span>Turn on the music</span>
-                    </p>
-                    <button type="button" id="musicMuteBtn" class="music-mute-btn is-muted" aria-pressed="true" aria-label="Unmute background music" title="Unmute music">
-                        <i class="fas fa-volume-xmark" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </div>
-            
-            <!-- Hamburger Toggle -->
-            <div class="hamburger" id="hamburger">
-                <i class="fas fa-bars"></i>
-            </div>
-        </div>
-        
-        <!-- Navigation Menu -->
-        <ul class="navy" id="navy-menu">
-            <li class="nav_e"><a class="linksss" href="#home">Home</a></li>
-            <li class="nav_e"><a class="linksss" href="#about">About</a></li>
-            <li class="nav_e"><a class="linksss" href="#skills">Skills</a></li>
-            <li class="nav_e"><a class="linksss" href="#projects">Projects</a></li>
-            <li class="nav_e"><a class="linksss" href="#contacts">Contacts</a></li>
-        </ul>
-        
-        <!-- Bottom Navigation Content -->
-        <div class="bottom-content">
-            <!-- CV Download Section -->
-            <div class="cv-download">
-                <h3>Download CV</h3>
-                <a href="cv rahil.pdf" class="download-btn" download>Download File</a>
-                <div class="file-info">Click the button to download my CV</div>
-            </div>
-            
-            <!-- Social Media Links -->
-            <div class="links">
-                <!-- WhatsApp -->
-                <a href="https://wa.me/212617778773" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" aria-hidden="true">
-                        <path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/>
-                    </svg>
-                </a>
+  <!-- Optional background music: only loads/plays when the visitor asks for it. -->
+  <audio id="elevator-music" loop preload="none" playsinline
+         src="https://www.orangefreesounds.com/wp-content/uploads/2016/10/Elevator-music.mp3"></audio>
 
-                <!-- LinkedIn -->
-                <a href="https://www.linkedin.com/in/rahil-abdellah-195ab233a/">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                    </svg>
-                </a>
+  <header class="site-header" id="siteHeader">
+    <nav class="nav glass" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="Abdellah Rahil — back to top">
+        <span class="brand-mark" aria-hidden="true">AR</span>
+        <span class="brand-text">Abdellah&nbsp;Rahil</span>
+      </a>
 
-                <!-- Instagram -->
-                <a href="https://www.instagram.com/stig._ice6?igsh=MXgxcndyc25lNWJ5OA==">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                        <path d="M7 2C4.24 2 2 4.24 2 7v10c0 2.76 2.24 5 5 5h10c2.76 0 5-2.24 5-5V7c0-2.76-2.24-5-5-5H7zm0 2h10c1.65 0 3 1.35 3 3v10c0 1.65-1.35 3-3 3H7c-1.65 0-3-1.35-3-3V7c0-1.65 1.35-3 3-3zm5 3a5 5 0 100 10 5 5 0 000-10zm0 2a3 3 0 110 6 3 3 0 010-6zm4.5-.5a1 1 0 100 2 1 1 0 000-2z"/>
-                    </svg>
-                </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" data-nav="home">Home</a></li>
+        <li><a href="#about" data-nav="about">About</a></li>
+        <li><a href="#experience" data-nav="experience">Experience</a></li>
+        <li><a href="#skills" data-nav="skills">Skills</a></li>
+        <li><a href="#projects" data-nav="projects">Projects</a></li>
+        <li><a href="#contacts" data-nav="contacts">Contact</a></li>
+      </ul>
 
-                <!-- GitHub -->
-                <a href="https://github.com/LEMILL10N">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                        <path fill="currentColor" d="M12 .5C5.4.5 0 5.9 0 12.5c0 5.3 3.4 9.8 8 11.4.6.1.8-.2.8-.6v-2.1c-3.3.7-4-1.5-4-1.5-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.4 1.1 3 .9.1-.6.4-1.1.7-1.3-2.7-.3-5.6-1.3-5.6-6 0-1.3.5-2.3 1.1-3.2 0-.3-.5-1.4.1-2.9 0 0 .9-.3 3.1 1.1.9-.3 1.9-.4 2.9-.4s2 .1 2.9.4c2.2-1.5 3.1-1.1 3.1-1.1.6 1.5.1 2.6.1 2.9.7.9 1.1 2 1.1 3.2 0 4.7-2.9 5.7-5.6 6 .4.3.7.9.7 1.9v2.8c0 .3.2.7.8.6 4.6-1.6 8-6.1 8-11.4C24 5.9 18.6.5 12 .5z"/>
-                    </svg>
-                </a>
-            </div>
-            
-            <!-- Quote -->
-            <div class="quote">"Enjoy while doing it."</div>
-        </div>
+      <div class="nav-tools">
+        <button type="button" class="icon-btn" id="musicBtn" aria-pressed="false"
+                aria-label="Play background music" title="Play background music">
+          <i class="fas fa-music" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-pressed="false"
+                aria-label="Switch to light mode" title="Switch to light mode">
+          <i class="fas fa-sun" aria-hidden="true"></i>
+        </button>
+        <span class="nav-cv-group">
+          <a class="btn btn-small btn-primary nav-cv" href="Rahil_Abdellah_CV_FR.pdf" download
+             aria-label="Download CV in French (PDF)">
+            <i class="fas fa-download" aria-hidden="true"></i> CV&nbsp;FR
+          </a>
+          <a class="btn btn-small btn-primary nav-cv" href="Rahil_Abdellah_CV_EN.pdf" download
+             aria-label="Download CV in English (PDF)">
+            <i class="fas fa-download" aria-hidden="true"></i> CV&nbsp;EN
+          </a>
+        </span>
+        <button type="button" class="icon-btn hamburger" id="hamburger"
+                aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+      </div>
     </nav>
+  </header>
 
-    <!-- Main Content -->
-    <div class="content">
-        <!-- Hero Section -->
-        <section id="home">
-            <div class="hero-content">
-                <h1 class="hero-title">Welcome  &nbsp;&nbsp;  to  &nbsp;&nbsp;  My   &nbsp;&nbsp;Portfolio</h1>
-                <div class="typing-container">
-                    <h2>Hi, I'm</h2>
-                    <div class="name" id="name">Abdellah&nbsp;&nbsp;Rahil</div>
-                    <h2>Junior Developer</h2>
-                </div>
-                <div class="hero-description">
-                    <p class="fade-in">I am an aspiring software engineer and student at OFPPT.</p>
-                    <p class="fade-in">This digital space documents my journey, showcasing the modern technologies I am mastering and the robust foundations I am building.</p>
-                </div>
-                <div class="scroll-indicator">
-                    <div class="scroll-arrow"></div>
-                    <span>Scroll to explore</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- About Section -->
-        <div class="about reveal" id="about">
-            <img src="profil.png" alt="me" class="profil">
-            <h1>About Me</h1>
-            <br><br>
-            <p>I am a dedicated full-stack developer currently honing my expertise in web architecture and responsive design. My journey into technology is driven by an intense curiosity to understand how complex digital experiences are engineered from the ground up.</p>
-            <p>Beyond classroom theory at OFPPT, I specialize in building robust, data-driven applications utilizing modern backend architectures and seamless frontend frameworks. I thrive on continuous learning and always push myself to build highly optimized logic.</p>
-            <p>When I'm not coding or solving algorithmic challenges, I'm actively researching new JavaScript runtimes, exploring open-source projects, and architecting personal tools to automate daily tasks.</p>
-            <br><br>
-            <h2>➔ You can see more in my CV</h2>
-            <div class="cv-download2">
-                <a href="cv rahil.pdf" class="download-btn2" download>Download CV
-
-                </a>
-            </div>
+  <main id="main">
+    <!-- ================= HERO ================= -->
+    <section id="home" class="hero container">
+      <div class="hero-copy reveal">
+        <p class="availability glass-chip"><span class="dot" aria-hidden="true"></span> Open to IT support &amp; junior developer roles</p>
+        <p class="eyebrow">Hi, I&rsquo;m</p>
+        <h1 class="hero-name" id="name">Abdellah Rahil</h1>
+        <p class="hero-role">
+          <span id="roleText">IT Support Specialist</span><span class="caret" aria-hidden="true"></span>
+        </p>
+        <p class="hero-lead">
+          I keep users working <em>and</em> build the tools that help them: hardware &amp; software
+          diagnosis, first-level support and incident management on one side — Laravel, React and
+          n8n automation on the other. Based in Casablanca, Morocco.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#projects">View my projects <i class="fas fa-arrow-down" aria-hidden="true"></i></a>
+          <a class="btn btn-glass" href="Rahil_Abdellah_CV_FR.pdf" download><i class="fas fa-file-arrow-down" aria-hidden="true"></i> CV&nbsp;FR</a>
+          <a class="btn btn-glass" href="Rahil_Abdellah_CV_EN.pdf" download><i class="fas fa-file-arrow-down" aria-hidden="true"></i> CV&nbsp;EN</a>
+          <a class="btn btn-glass" href="#contacts">Contact me</a>
         </div>
-
-        <!-- Skills Section -->
-        <div class="skills reveal" id="skills">
-            <h1>Skills</h1>
-            
-            <div class="cards">
-                <!-- Frontend Architecture -->
-                <div class="card">
-                    <h2>Frontend</h2>
-                    <ul>
-                        <li><i class="fab fa-html5"></i> HTML / CSS</li>
-                        <li><i class="fab fa-js"></i> JavaScript</li>
-                        <li><i class="fab fa-react"></i> React.js</li>
-                        <li><i class="fab fa-bootstrap"></i> Bootstrap</li>
-                    </ul>
-                </div>
-
-                <!-- Backend Engineering -->
-                <div class="card">
-                    <h2>Backend</h2>
-                    <ul>
-                        <li><i class="fab fa-php"></i> PHP & <i class="fab fa-laravel"></i> Laravel</li>
-                        <li><i class="fab fa-python"></i> Python</li>
-                        <li><i class="fas fa-server"></i> REST API</li>
-                        <li><i class="fas fa-database"></i> MySQL</li>
-                        <li><i class="fas fa-leaf"></i> MongoDB</li>
-                        <li><i class="fas fa-window-maximize"></i> Tkinter</li>
-                    </ul>
-                </div>
-
-                <!-- Tools & Methodology -->
-                <div class="card">
-                    <h2>Tools & Workflows</h2>
-                    <ul>
-                        <li><i class="fab fa-github"></i> Git / GitHub</li>
-                        <li><i class="fas fa-robot"></i> AI Tools</li>
-                        <li><i class="fas fa-envelope-open-text"></i> Postman</li>
-                        <li><i class="fas fa-users-cog"></i> Agile / Scrum</li>
-                        <li><i class="fab fa-microsoft"></i> Microsoft Office</li>
-                    </ul>
-                </div>
-
-                <!-- Soft Skills -->
-                <div class="card">
-                    <h2>Soft Skills</h2>
-                    <ul>
-                        <li><i class="fas fa-comments"></i> Communication</li>
-                        <li><i class="fas fa-users"></i> Teamwork</li>
-                        <li><i class="fas fa-brain"></i> Critical Thinking</li>
-                        <li><i class="fas fa-lightbulb"></i> Problem Solving</li>
-                        <li><i class="fas fa-clock"></i> Time Management</li>
-                    </ul>
-                </div>
-            </div>
+        <ul class="hero-facts" aria-label="Quick facts">
+          <li><i class="fas fa-location-dot" aria-hidden="true"></i> Casablanca, Morocco</li>
+          <li><i class="fas fa-graduation-cap" aria-hidden="true"></i> OFPPT — DTS Digital Development</li>
+          <li><i class="fas fa-language" aria-hidden="true"></i> Arabic · English · French</li>
+        </ul>
+        <div class="socials" aria-label="Social links">
+          <a href="https://github.com/LEMILL10N" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><i class="fab fa-github" aria-hidden="true"></i></a>
+          <a href="https://www.linkedin.com/in/abdellah-rahil/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+          <a href="https://wa.me/212617778773" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+          <a href="https://www.instagram.com/stig._ice6" target="_blank" rel="noopener noreferrer" aria-label="Instagram profile"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+          <a href="mailto:abdellahrahil503@gmail.com" aria-label="Send an email"><i class="fas fa-envelope" aria-hidden="true"></i></a>
         </div>
+      </div>
 
-        <!-- Projects Section -->
-        <div class="projects reveal" id="projects">
-            <h1>My Projects</h1>
-            
-            <div class="wrapper">
-                <div class="scroll-container" id="projects-scroll" aria-label="Project cards"></div>
-            </div>
-        </div>
+      <div class="hero-visual reveal">
+        <figure class="portrait-card glass">
+          <picture>
+            <source srcset="portrait.webp" type="image/webp" />
+            <img src="portrait.jpg" alt="Portrait of Abdellah Rahil" width="880" height="1100" fetchpriority="high" />
+          </picture>
+          <figcaption class="portrait-caption glass-chip">
+            <strong>Abdellah Rahil</strong>
+            <span>IT Support &amp; Junior Developer</span>
+          </figcaption>
+        </figure>
+        <div class="hero-chip glass-chip chip-support" aria-hidden="true"><i class="fas fa-headset"></i> Helpdesk &amp; Support</div>
+        <div class="hero-chip glass-chip chip-dev" aria-hidden="true"><i class="fas fa-code"></i> Laravel · React</div>
+        <div class="hero-chip glass-chip chip-auto" aria-hidden="true"><i class="fas fa-robot"></i> n8n Automation</div>
+      </div>
+    </section>
 
-        <!--contact Section -->
-
-        <div class="contact reveal" id="contacts">
-          <h1>Contact Me</h1>
-          <p class="intro">If you have any questions or opportunities, feel free to reach out!</p>
-
-          <div class="contact-details">
-            <div class="detail"><i class="fas fa-envelope"></i> abdellahrahil503@gmail.com</div>
-            <div class="detail"><i class="fas fa-phone"></i> +212 0617778773</div>
-            <div class="detail"><i class="fas fa-map-marker-alt"></i> Morocco , Casablanca</div>
+    <!-- ================= ABOUT ================= -->
+    <section id="about" class="section container">
+      <div class="section-head reveal">
+        <p class="eyebrow">About</p>
+        <h2>Support mindset, developer toolkit</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-copy reveal">
+          <p>
+            I&rsquo;m a hybrid IT support technician and junior developer. In support roles I diagnose
+            hardware and software issues, handle first-level requests — including VoIP applications —
+            and manage incidents so teams can keep working.
+          </p>
+          <p>
+            As a developer I build data-driven web applications with Laravel, React and MySQL, and I
+            automate repetitive work with n8n and Python. My helpdesk project, built for a real call
+            center, is where both sides meet: I support users, then I build the system that tracks
+            their tickets.
+          </p>
+          <p>
+            I studied Digital Development at OFPPT and keep learning by shipping personal tools —
+            from a Darija AI assistant to an email-digest automation. When I&rsquo;m not coding or
+            solving a ticket, I&rsquo;m exploring open-source projects and new ways to automate daily tasks.
+          </p>
+          <p class="quote">&ldquo;Enjoy while doing it.&rdquo;</p>
+          <div class="about-actions">
+            <a class="btn btn-primary" href="Rahil_Abdellah_CV_FR.pdf" download><i class="fas fa-file-arrow-down" aria-hidden="true"></i> CV — Français</a>
+            <a class="btn btn-glass" href="Rahil_Abdellah_CV_EN.pdf" download><i class="fas fa-file-arrow-down" aria-hidden="true"></i> CV — English</a>
+            <button type="button" class="btn btn-glass" id="copyEmailBtn">
+              <i class="fas fa-copy" aria-hidden="true"></i> <span>Copy my email</span>
+            </button>
           </div>
-
-          <form class="contact-form" action="https://formsubmit.co/abdellahrahil503@gmail.com" method="POST">
-            <input type="hidden" name="_subject" value="New Portfolio Contact!">
-            <input type="hidden" name="_captcha" value="false">
-            
-            <input type="text" name="name" placeholder="Your Name" required />
-            <input type="email" name="email" placeholder="Your Email" required />
-            <textarea name="message" placeholder="Your Message" required></textarea>
-            <button type="submit">Send Message</button>
-          </form>
-
-                      <!-- Social Media Links -->
-            <div class="links2">
-                <!-- WhatsApp -->
-                <a href="https://wa.me/212617778773" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
-                        <path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/>
-                    </svg>
-                </a>
-
-                <!-- LinkedIn -->
-                <a href="https://www.linkedin.com/in/rahil-abdellah-195ab233a/">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                    </svg>
-                </a>
-
-                <!-- Instagram -->
-                <a href="https://www.instagram.com/stig._ice6?igsh=MXgxcndyc25lNWJ5OA==">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                        <path d="M7 2C4.24 2 2 4.24 2 7v10c0 2.76 2.24 5 5 5h10c2.76 0 5-2.24 5-5V7c0-2.76-2.24-5-5-5H7zm0 2h10c1.65 0 3 1.35 3 3v10c0 1.65-1.35 3-3 3H7c-1.65 0-3-1.35-3-3V7c0-1.65 1.35-3 3-3zm5 3a5 5 0 100 10 5 5 0 000-10zm0 2a3 3 0 110 6 3 3 0 010-6zm4.5-.5a1 1 0 100 2 1 1 0 000-2z"/>
-                    </svg>
-                </a>
-
-                <!-- GitHub -->
-                <a href="https://github.com/LEMILL10N">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                        <path fill="currentColor" d="M12 .5C5.4.5 0 5.9 0 12.5c0 5.3 3.4 9.8 8 11.4.6.1.8-.2.8-.6v-2.1c-3.3.7-4-1.5-4-1.5-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.4 1.1 3 .9.1-.6.4-1.1.7-1.3-2.7-.3-5.6-1.3-5.6-6 0-1.3.5-2.3 1.1-3.2 0-.3-.5-1.4.1-2.9 0 0 .9-.3 3.1 1.1.9-.3 1.9-.4 2.9-.4s2 .1 2.9.4c2.2-1.5 3.1-1.1 3.1-1.1.6 1.5.1 2.6.1 2.9.7.9 1.1 2 1.1 3.2 0 4.7-2.9 5.7-5.6 6 .4.3.7.9.7 1.9v2.8c0 .3.2.7.8.6 4.6-1.6 8-6.1 8-11.4C24 5.9 18.6.5 12 .5z"/>
-                    </svg>
-                </a>
-            </div>
+          <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
         </div>
 
-    </div>
+        <div class="about-cards reveal">
+          <article class="mini-card glass">
+            <i class="fas fa-headset" aria-hidden="true"></i>
+            <h3>IT Support</h3>
+            <p>Diagnosis, first-level support, VoIP apps, incident management and user assistance.</p>
+          </article>
+          <article class="mini-card glass">
+            <i class="fas fa-laptop-code" aria-hidden="true"></i>
+            <h3>Web Development</h3>
+            <p>Full-stack apps with Laravel, React, PHP, Python and MySQL — responsive and data-driven.</p>
+          </article>
+          <article class="mini-card glass">
+            <i class="fas fa-gears" aria-hidden="true"></i>
+            <h3>Automation</h3>
+            <p>n8n workflows, web scraping and AI-assisted tools that remove repetitive manual work.</p>
+          </article>
+          <article class="mini-card glass">
+            <i class="fas fa-language" aria-hidden="true"></i>
+            <h3>Three Languages</h3>
+            <p>Arabic (native), English (fluent) and French (advanced) — for users and teams alike.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-    <!-- script.js first: theme toggle must run even if Three.js CDN or three-bg fails -->
+    <!-- ================= EXPERIENCE ================= -->
+    <section id="experience" class="section container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Journey</p>
+        <h2>Experience &amp; education</h2>
+      </div>
+      <ol class="timeline">
+        <li class="timeline-item reveal">
+          <div class="timeline-marker glass" aria-hidden="true"><i class="fas fa-headset"></i></div>
+          <div class="timeline-body glass">
+            <p class="timeline-date">2026</p>
+            <h3>IT Support — MD Call Center</h3>
+            <p>Hardware and software diagnosis, first-level user support including VoIP applications,
+               and web scraping / automation to collect prospecting data. Also built the internal
+               helpdesk system used to track support tickets.</p>
+            <ul class="tags"><li>Support</li><li>VoIP</li><li>Automation</li><li>Helpdesk</li></ul>
+          </div>
+        </li>
+        <li class="timeline-item reveal">
+          <div class="timeline-marker glass" aria-hidden="true"><i class="fas fa-train-tram"></i></div>
+          <div class="timeline-body glass">
+            <p class="timeline-date">May – Jun 2026</p>
+            <h3>IT Intern — RATP Dev Casablanca</h3>
+            <p>User support and incident management, assisting with IT systems and internal tools
+               maintenance in the CasaTramway environment. Built ShiftSync, a team shift-planning
+               application, in this context.</p>
+            <ul class="tags"><li>Incident management</li><li>User support</li><li>Internal tools</li></ul>
+          </div>
+        </li>
+        <li class="timeline-item reveal">
+          <div class="timeline-marker glass" aria-hidden="true"><i class="fas fa-code"></i></div>
+          <div class="timeline-body glass">
+            <p class="timeline-date">2025</p>
+            <h3>Frontend Developer Intern — Lotus Capital</h3>
+            <p>Built and improved web interfaces and reusable UI components, focusing on clean,
+               responsive front-end implementation.</p>
+            <ul class="tags"><li>Frontend</li><li>UI components</li><li>Responsive design</li></ul>
+          </div>
+        </li>
+        <li class="timeline-item reveal">
+          <div class="timeline-marker glass" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
+          <div class="timeline-body glass">
+            <p class="timeline-date">Sep 2024 – Jul 2026</p>
+            <h3>DTS in Digital Development — OFPPT</h3>
+            <p>Specialized technician diploma in digital development: web architecture, databases,
+               programming and project work. Previously: Baccalaureate in Physical Sciences (2023–2024).</p>
+            <ul class="tags"><li>Web development</li><li>Databases</li><li>Programming</li></ul>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ================= SKILLS ================= -->
+    <section id="skills" class="section container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Skills</p>
+        <h2>What I work with</h2>
+      </div>
+      <div class="skills-grid">
+        <article class="skill-card glass reveal">
+          <h3><i class="fas fa-headset" aria-hidden="true"></i> IT Support</h3>
+          <ul>
+            <li>Hardware &amp; software diagnosis</li>
+            <li>First-level support &amp; ticketing</li>
+            <li>Incident management</li>
+            <li>VoIP applications support</li>
+            <li>User assistance &amp; training</li>
+          </ul>
+        </article>
+        <article class="skill-card glass reveal">
+          <h3><i class="fas fa-display" aria-hidden="true"></i> Frontend</h3>
+          <ul>
+            <li><i class="fab fa-html5" aria-hidden="true"></i> HTML / CSS</li>
+            <li><i class="fab fa-js" aria-hidden="true"></i> JavaScript</li>
+            <li><i class="fab fa-react" aria-hidden="true"></i> React</li>
+            <li><i class="fab fa-bootstrap" aria-hidden="true"></i> Bootstrap &amp; Tailwind</li>
+            <li>Responsive design</li>
+          </ul>
+        </article>
+        <article class="skill-card glass reveal">
+          <h3><i class="fas fa-server" aria-hidden="true"></i> Backend</h3>
+          <ul>
+            <li><i class="fab fa-php" aria-hidden="true"></i> PHP &amp; <i class="fab fa-laravel" aria-hidden="true"></i> Laravel</li>
+            <li><i class="fab fa-python" aria-hidden="true"></i> Python (Flask, Tkinter)</li>
+            <li>REST APIs</li>
+            <li><i class="fas fa-database" aria-hidden="true"></i> MySQL · SQLite</li>
+            <li><i class="fas fa-leaf" aria-hidden="true"></i> MongoDB</li>
+          </ul>
+        </article>
+        <article class="skill-card glass reveal">
+          <h3><i class="fas fa-robot" aria-hidden="true"></i> Automation &amp; Tools</h3>
+          <ul>
+            <li>n8n workflow automation</li>
+            <li>Web scraping</li>
+            <li><i class="fab fa-github" aria-hidden="true"></i> Git / GitHub</li>
+            <li>Postman · AI tools</li>
+            <li>Agile / Scrum · Microsoft Office</li>
+          </ul>
+        </article>
+        <article class="skill-card glass reveal">
+          <h3><i class="fas fa-language" aria-hidden="true"></i> Languages</h3>
+          <ul class="lang-list">
+            <li><span>Arabic</span><span class="lang-level">Native</span></li>
+            <li><span>English</span><span class="lang-level">Fluent</span></li>
+            <li><span>French</span><span class="lang-level">Advanced</span></li>
+          </ul>
+        </article>
+        <article class="skill-card glass reveal">
+          <h3><i class="fas fa-people-group" aria-hidden="true"></i> Soft Skills</h3>
+          <ul>
+            <li>Communication</li>
+            <li>Teamwork</li>
+            <li>Critical thinking</li>
+            <li>Problem solving</li>
+            <li>Time management</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= PROJECTS ================= -->
+    <section id="projects" class="section container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Projects</p>
+        <h2>Selected work</h2>
+        <p class="section-sub">My strongest projects from GitHub. Filter by category or search by name or technology — select a project for details.</p>
+      </div>
+
+      <div class="project-controls reveal">
+        <div class="filter-group glass" role="group" aria-label="Filter projects by category" id="filterGroup">
+          <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-btn" data-filter="web" aria-pressed="false">Web Apps</button>
+          <button type="button" class="filter-btn" data-filter="support" aria-pressed="false">IT &amp; Support Tools</button>
+          <button type="button" class="filter-btn" data-filter="automation" aria-pressed="false">Automation &amp; AI</button>
+        </div>
+        <label class="search-box glass">
+          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          <span class="visually-hidden">Search projects</span>
+          <input type="search" id="projectSearch" placeholder="Search projects or tech…" autocomplete="off" />
+        </label>
+      </div>
+
+      <p class="project-count" id="projectCount" role="status" aria-live="polite"></p>
+      <div class="projects-grid" id="projectsGrid"></div>
+      <p class="projects-empty" id="projectsEmpty" hidden>
+        No project matches that search yet.
+        <button type="button" class="link-btn" id="clearFilters">Clear filters</button>
+      </p>
+      <noscript>
+        <style>.reveal { opacity: 1 !important; transform: none !important; }</style>
+        <p class="projects-empty">Enable JavaScript to browse the project list, or see them on
+        <a href="https://github.com/LEMILL10N" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+      </noscript>
+    </section>
+
+    <!-- ================= CONTACT ================= -->
+    <section id="contacts" class="section container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Contact</p>
+        <h2>Let&rsquo;s work together</h2>
+        <p class="section-sub">Have a role, a project, or a support problem to solve? Reach out — I reply in Arabic, English or French.</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-info reveal">
+          <a class="contact-row glass" href="mailto:abdellahrahil503@gmail.com">
+            <i class="fas fa-envelope" aria-hidden="true"></i>
+            <span><strong>Email</strong><small>abdellahrahil503@gmail.com</small></span>
+          </a>
+          <a class="contact-row glass" href="tel:+212617778773">
+            <i class="fas fa-phone" aria-hidden="true"></i>
+            <span><strong>Phone / WhatsApp</strong><small>+212 617 778 773</small></span>
+          </a>
+          <div class="contact-row glass">
+            <i class="fas fa-location-dot" aria-hidden="true"></i>
+            <span><strong>Location</strong><small>Casablanca, Morocco</small></span>
+          </div>
+          <div class="socials" aria-label="Social links">
+            <a href="https://github.com/LEMILL10N" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="https://www.linkedin.com/in/abdellah-rahil/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+            <a href="https://wa.me/212617778773" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+            <a href="https://www.instagram.com/stig._ice6" target="_blank" rel="noopener noreferrer" aria-label="Instagram profile"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+          </div>
+          <div class="cv-buttons">
+            <a class="btn btn-primary" href="Rahil_Abdellah_CV_FR.pdf" download><i class="fas fa-file-arrow-down" aria-hidden="true"></i> CV — Français</a>
+            <a class="btn btn-glass" href="Rahil_Abdellah_CV_EN.pdf" download><i class="fas fa-file-arrow-down" aria-hidden="true"></i> CV — English</a>
+          </div>
+        </div>
+
+        <form class="contact-form glass reveal" id="contactForm" novalidate>
+          <div class="field">
+            <label for="cfName">Your name</label>
+            <input type="text" id="cfName" name="name" placeholder="Jane Smith" autocomplete="name" required />
+            <p class="field-error" id="errName" hidden>Please enter your name.</p>
+          </div>
+          <div class="field">
+            <label for="cfEmail">Your email</label>
+            <input type="email" id="cfEmail" name="email" placeholder="jane@company.com" autocomplete="email" required />
+            <p class="field-error" id="errEmail" hidden>Please enter a valid email address.</p>
+          </div>
+          <div class="field">
+            <label for="cfSubject">Subject</label>
+            <input type="text" id="cfSubject" name="subject" placeholder="Job opportunity / project / question" />
+          </div>
+          <div class="field">
+            <label for="cfMessage">Message</label>
+            <textarea id="cfMessage" name="message" rows="5" placeholder="Hello Abdellah, …" required></textarea>
+            <p class="field-error" id="errMessage" hidden>Please write a short message (at least 10 characters).</p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">
+            <i class="fas fa-paper-plane" aria-hidden="true"></i> Compose email
+          </button>
+          <p class="form-note">This opens your email app with the message ready to send — nothing is sent from this page itself.</p>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <div class="footer-inner glass">
+      <p>© <span id="year">2026</span> Abdellah Rahil — Casablanca, Morocco.</p>
+      <p class="footer-quote">&ldquo;Enjoy while doing it.&rdquo;</p>
+      <a href="#home">Back to top <i class="fas fa-arrow-up" aria-hidden="true"></i></a>
+    </div>
+  </footer>
+
+  <button type="button" class="back-to-top glass" id="backToTop" aria-label="Back to top">
+    <i class="fas fa-arrow-up" aria-hidden="true"></i>
+  </button>
+
+  <!-- Project detail modal -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal glass-strong" role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="projectModal">
+      <button type="button" class="icon-btn modal-close" id="modalClose" aria-label="Close project details">
+        <i class="fas fa-xmark" aria-hidden="true"></i>
+      </button>
+      <p class="modal-category" id="modalCategory"></p>
+      <h3 id="modalTitle"></h3>
+      <p class="modal-desc" id="modalDesc"></p>
+      <h4>Highlights</h4>
+      <ul class="modal-features" id="modalFeatures"></ul>
+      <h4>Tech stack</h4>
+      <ul class="tags" id="modalTags"></ul>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
   <script src="script.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
-  <script src="three-bg.js"></script>
 </body>
 </html>
