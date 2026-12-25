@@ -149,16 +149,29 @@ body {
 }
 .skip-link:focus { top: 0; }
 
-/* ---------- Living aurora backdrop ----------
-   Layers, back to front: drifting color orbs (CSS), canvas glass
-   bubbles / light motes + click ripples (JS), liquid cursor glow.
-   Orbs keep their CSS drift animation (transform) and additionally
-   react to pointer + scroll through the independent `translate`
-   property, so the two motions compose instead of fighting. */
+/* ---------- Living gradient-mesh backdrop (Idea 2 preview) ----------
+   One strong, calm effect: huge soft color clouds on canvas melting
+   into each other (JS), a soft bloom trailing the pointer, subtle
+   grain + vignette for depth. The old CSS orbs are retired — the
+   mesh is the star. */
 .aurora {
   position: fixed; inset: 0; z-index: -1; overflow: hidden;
   pointer-events: none;
 }
+.orb { display: none; }
+/* cinematic vignette + film grain, kept very subtle */
+.aurora::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(115% 90% at 50% 42%, transparent 58%, rgba(2, 4, 14, 0.42) 100%);
+}
+html[data-theme="light"] .aurora::before {
+  background: radial-gradient(115% 90% at 50% 42%, transparent 62%, rgba(90, 110, 170, 0.16) 100%);
+}
+.aurora::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+html[data-theme="light"] .aurora::after { opacity: 0.035; }
 .orb {
   position: absolute; border-radius: 50%;
   /* No filter:blur() — the radial gradients are already soft-edged, and
@@ -191,7 +204,7 @@ body {
 @keyframes drift-2 { to { transform: translate(-6vmax, 8vmax) scale(0.92); } }
 @keyframes drift-3 { to { transform: translate(-8vmax, -6vmax) scale(1.15); } }
 
-/* canvas particle / ripple layer */
+/* gradient-mesh canvas (soft render scale, upscaled by browser) */
 .bg-canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
   display: block; pointer-events: none;
@@ -290,8 +303,8 @@ html[data-theme="light"] .glass-strong::before {
   html[data-theme="dark"]  { --glass-bg: #131c33; --glass-bg-strong: #131c33; --input-bg: #0c1426; }
   html[data-theme="light"] { --glass-bg: #f3f6fc; --glass-bg-strong: #fbfcff; --input-bg: #ffffff; }
   .glass, .glass-chip, .glass-strong { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .orb { opacity: 0.35; }
-  .bg-canvas { opacity: 0.3; }
+  .bg-canvas { opacity: 0.35; }
+  .aurora::after { display: none; }
   .cursor-glow { display: none; }
   .glass::before, .glass-strong::before { display: none; }
 }
@@ -428,9 +441,7 @@ html[data-theme="light"] .glass-strong::before {
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
   html { scroll-behavior: auto; }
-  .orb, .hero-chip, .availability .dot, .caret { animation: none !important; }
-  /* calm, static background: no parallax, no cursor chasing */
-  .orb { translate: none !important; }
+  .hero-chip, .availability .dot, .caret { animation: none !important; }
   .cursor-glow { display: none; }
   .glass::before, .glass-strong::before { display: none; }
   *, *::before, *::after {

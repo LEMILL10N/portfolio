@@ -268,9 +268,9 @@ const PROJECTS = [
     category: "web",
     icon: "fa-id-card",
     description:
-      "The site you are looking at: Apple-style liquid-glass design over a living, interactive aurora — move your cursor, click, scroll — with dark/light themes and filterable projects.",
+      "The site you are looking at: Apple-style liquid-glass design over a living gradient mesh — move your cursor, click, scroll — with dark/light themes and filterable projects.",
     features: [
-      "Interactive background: pointer-reactive aurora, glass bubbles, click ripples and scroll parallax (calm under reduced-motion)",
+      "Interactive background: living gradient mesh that melts, follows your cursor and shifts palette as you scroll (calm under reduced-motion)",
       "Liquid-glass surfaces with specular highlights and springy micro-interactions",
       "Persisted theme, project filtering/search and detail modal",
       "SEO/social meta, keyboard-friendly navigation, reduced-motion support",
@@ -517,16 +517,17 @@ const PROJECTS = [
   sync();
 })();
 
-/* ================= Living background =================
-   Pointer-reactive aurora: lerped parallax orbs, a liquid glow that
-   trails the cursor, canvas glass bubbles / light motes that drift,
-   twinkle and scatter from the pointer, click ripples with droplet
-   bursts, scroll parallax + slow hue drift, touch stirring, and a
-   pointer-tracked specular sheen on glass surfaces.
-   Perf: transform/canvas only, capped DPR + particle count, pauses
-   when the tab is hidden, auto-degrades if frame times slip.
-   Accessibility: prefers-reduced-motion gets one calm static frame;
-   the layer is aria-hidden and pointer-events:none, listeners passive. */
+/* ================= Living background: gradient mesh =================
+   Idea 2 preview — huge soft color clouds melting into each other
+   (Apple/Stripe-style gradient mesh). One strong, calm effect:
+   noise-driven cloud drift + breathing, cursor gently attracts the
+   nearest clouds, a soft bloom trails the pointer, click sends a
+   gentle color pulse, and the palette journeys with scroll
+   (indigo -> violet -> teal -> warm dusk). Near-invisible dust only.
+   Perf: low internal render scale (mesh is soft by nature), capped
+   DPR, adaptive quality, pauses when hidden. Accessibility:
+   reduced-motion = one static beautiful frame; aria-hidden,
+   pointer-events:none, passive listeners. */
 (function initLivingBackground() {
   const canvas = $("#bgCanvas");
   const glow = $("#cursorGlow");
@@ -534,184 +535,173 @@ const PROJECTS = [
   const root = document.documentElement;
   if (!canvas) return;
   const ctx = canvas.getContext && canvas.getContext("2d");
-  if (!ctx) return; /* canvas unsupported / jsdom without canvas: CSS aurora remains */
+  if (!ctx) return; /* canvas unsupported: CSS base gradient remains */
 
   const reducedTransparency =
     window.matchMedia("(prefers-reduced-transparency: reduce)").matches;
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const alphaScale = reducedTransparency ? 0.3 : 1;
+  const alphaScale = reducedTransparency ? 0.35 : 1;
 
-  const PALETTES = {
-    dark:  { hues: [217, 265, 190, 330], light: 78, sat: 95, line: "160,200,255" },
-    light: { hues: [212, 262, 172, 28],  light: 58, sat: 85, line: "90,130,220" },
+  /* Palette journey stops by scroll progress. Each stop = 7 cloud hues.
+     Dark: indigo/violet/cyan/pink -> violet -> teal -> warm dusk.
+     Light: pastel sky/lavender/mint/peach, same journey, softer. */
+  const JOURNEY = {
+    dark: [
+      { p: 0.00, hues: [228, 262, 196, 322, 248, 210, 285], sat: 88, light: 47 },
+      { p: 0.34, hues: [262, 288, 222, 330, 272, 240, 305], sat: 85, light: 46 },
+      { p: 0.62, hues: [228, 168, 232, 285, 185, 215, 255], sat: 82, light: 44 },
+      { p: 1.00, hues: [32, 348, 262, 18, 285, 200, 45],  sat: 84, light: 46 },
+    ],
+    light: [
+      { p: 0.00, hues: [212, 262, 172, 28, 232, 195, 292], sat: 85, light: 78 },
+      { p: 0.34, hues: [252, 282, 212, 330, 268, 228, 305], sat: 82, light: 77 },
+      { p: 0.62, hues: [188, 158, 222, 272, 178, 205, 248], sat: 80, light: 76 },
+      { p: 1.00, hues: [34, 350, 258, 20, 288, 195, 46],  sat: 84, light: 77 },
+    ],
   };
-  let palette = PALETTES[root.getAttribute("data-theme") === "light" ? "light" : "dark"];
+  let theme = root.getAttribute("data-theme") === "light" ? "light" : "dark";
   document.addEventListener("themechange", (e) => {
-    palette = PALETTES[e.detail.theme === "light" ? "light" : "dark"];
+    theme = e.detail.theme === "light" ? "light" : "dark";
     if (prefersReducedMotion) drawStatic();
   });
 
-  let W = 0, H = 0, dpr = 1;
-  let particles = [], ripples = [], droplets = [];
-  let targetCount = 0, quality = 2; /* 2 full, 1 reduced, 0 minimal */
-  let connections = true;
-
-  const pointer = {
-    x: innerWidth / 2, y: innerHeight / 2,     /* lerped position */
-    tx: innerWidth / 2, ty: innerHeight / 2,   /* target */
-    vx: 0, vy: 0, active: false, lastMove: -1e9, down: false,
-  };
-  let glowPulse = 1, glowOpacity = 0, scrollP = 0, hueShift = 0;
-  let sheenTarget = null, sheenX = 0, sheenY = 0;
-  const stats = { frames: 0, ripplesSpawned: 0, reducedMotion: prefersReducedMotion };
-
-  function particleTarget() {
-    const area = innerWidth * innerHeight;
-    let n = Math.round(area / 21000);
-    n = Math.max(30, Math.min(innerWidth < 720 ? 54 : 88, n));
-    const cores = navigator.hardwareConcurrency || 4;
-    const mem = navigator.deviceMemory || 4;
-    if (cores <= 4 || mem <= 2 || navigator.connection?.saveData) n = Math.round(n * 0.55);
-    if (quality === 1) n = Math.round(n * 0.6);
-    if (quality === 0) n = Math.round(n * 0.35);
-    return Math.max(16, n);
+  function paletteAt(p) {
+    const stops = JOURNEY[theme];
+    let a = stops[0], b = stops[stops.length - 1];
+    for (let i = 0; i < stops.length - 1; i++) {
+      if (p >= stops[i].p && p <= stops[i + 1].p) { a = stops[i]; b = stops[i + 1]; break; }
+    }
+    const span = (b.p - a.p) || 1;
+    const t = Math.min(1, Math.max(0, (p - a.p) / span));
+    const s = t * t * (3 - 2 * t); /* smoothstep */
+    const hues = a.hues.map((h, i) => {
+      let d = b.hues[i] - h;
+      if (d > 180) d -= 360; else if (d < -180) d += 360;
+      return h + d * s;
+    });
+    return { hues, sat: a.sat + (b.sat - a.sat) * s, light: a.light + (b.light - a.light) * s };
   }
 
-  function makeParticle(seedAnywhere) {
-    const bubble = Math.random() < 0.22;
-    return {
-      x: Math.random() * W,
-      y: seedAnywhere ? Math.random() * H : H + 20,
-      r: bubble ? 5 + Math.random() * 11 : 0.8 + Math.random() * 1.7,
-      bubble,
-      vx: (Math.random() - 0.5) * 9,
-      vy: -(4 + Math.random() * 11),           /* gentle rise, px/s */
-      hue: palette.hues[(Math.random() * palette.hues.length) | 0],
-      phase: Math.random() * Math.PI * 2,
-      twinkle: 0.5 + Math.random() * 1.4,
-      depth: 0.35 + Math.random() * 0.65,      /* parallax depth */
-    };
+  /* Cloud anchors (fraction of viewport), size in vmax, drift seeds. */
+  const CLOUDS = [
+    { x: 0.08, y: 0.02, r: 0.62, a: 0.95, s1: 0.00011, s2: 0.00007, ph: 0.0, depth: 1.0 },
+    { x: 0.88, y: 0.06, r: 0.58, a: 0.92, s1: 0.00009, s2: 0.00013, ph: 1.7, depth: 0.85 },
+    { x: 0.55, y: 0.42, r: 0.66, a: 0.78, s1: 0.00007, s2: 0.00010, ph: 3.1, depth: 0.65 },
+    { x: 0.96, y: 0.78, r: 0.54, a: 0.85, s1: 0.00012, s2: 0.00008, ph: 4.4, depth: 0.9 },
+    { x: 0.18, y: 0.92, r: 0.60, a: 0.88, s1: 0.00008, s2: 0.00011, ph: 2.3, depth: 0.8 },
+    { x: 0.38, y: 0.14, r: 0.48, a: 0.70, s1: 0.00013, s2: 0.00009, ph: 5.2, depth: 0.55 },
+    { x: 0.70, y: 0.96, r: 0.50, a: 0.72, s1: 0.00010, s2: 0.00012, ph: 0.9, depth: 0.6 },
+  ].map((c) => ({ ...c, ox: 0, oy: 0, tx: 0, ty: 0 }));
+
+  let W = 0, H = 0, dpr = 1, quality = 2; /* 2 full, 1 reduced, 0 minimal */
+  let pulses = [], dust = [];
+  const pointer = {
+    x: innerWidth / 2, y: innerHeight / 2,
+    tx: innerWidth / 2, ty: innerHeight / 2,
+    active: false, lastMove: -1e9, down: false,
+  };
+  let glowPulse = 1, glowOpacity = 0, scrollP = 0, scrollSmooth = 0;
+  let sheenTarget = null, sheenX = 0, sheenY = 0;
+  const stats = { frames: 0, pulsesSpawned: 0, reducedMotion: prefersReducedMotion };
+
+  function makeDust() {
+    const n = quality === 0 ? 14 : quality === 1 ? 26 : 42;
+    dust = Array.from({ length: n }, () => ({
+      x: Math.random(), y: Math.random(),
+      r: 0.6 + Math.random() * 1.3,
+      ph: Math.random() * Math.PI * 2,
+      sp: 0.4 + Math.random() * 0.9,
+    }));
   }
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 720 ? 1.5 : 1.75);
-    if (quality === 0) dpr = Math.min(dpr, 1);
+    /* Mesh is soft: render below CSS resolution and let the browser
+       upscale — cheaper and smoother. Quality drops scale further. */
+    const base = innerWidth < 720 ? 0.55 : 0.62;
+    dpr = quality === 0 ? 0.38 : quality === 1 ? base * 0.8 : base;
     W = innerWidth; H = innerHeight;
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
+    canvas.width = Math.max(2, Math.round(W * dpr));
+    canvas.height = Math.max(2, Math.round(H * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    targetCount = particleTarget();
-    while (particles.length < targetCount) particles.push(makeParticle(true));
-    if (particles.length > targetCount) particles.length = targetCount;
+    makeDust();
     if (prefersReducedMotion) drawStatic();
   }
 
-  function spawnRipple(x, y, strength = 1) {
-    if (ripples.length > 7) ripples.shift();
-    ripples.push({ x, y, r: 6, alpha: 0.55 * strength, hue: palette.hues[(Math.random() * palette.hues.length) | 0] });
-    ripples.push({ x, y, r: -26, alpha: 0.35 * strength, hue: palette.hues[(Math.random() * palette.hues.length) | 0] });
-    for (let i = 0; i < 14 * strength; i++) {
-      const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 150;
-      droplets.push({
-        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30,
-        r: 1 + Math.random() * 2.6, life: 1,
-        hue: palette.hues[(Math.random() * palette.hues.length) | 0],
-      });
-    }
-    stats.ripplesSpawned++;
+  function spawnPulse(x, y) {
+    if (pulses.length > 4) pulses.shift();
+    pulses.push({ x, y, r: 10, alpha: 0.5, hueIdx: (Math.random() * 7) | 0 });
+    stats.pulsesSpawned++;
   }
 
-  function drawParticles(t, dt) {
-    const px = pointer.x, py = pointer.y;
-    const repelR = pointer.down ? 190 : 140;
-    for (const p of particles) {
+  function drawMesh(t, dt) {
+    const pal = paletteAt(scrollSmooth);
+    const vmax = Math.max(W, H);
+    ctx.clearRect(0, 0, W, H);
+    /* Dark: colors add like light. Light: soft normal blending. */
+    ctx.globalCompositeOperation = theme === "dark" ? "lighter" : "source-over";
+    const active = quality === 0 ? CLOUDS.slice(0, 5) : CLOUDS;
+    active.forEach((c, i) => {
+      /* organic wander: layered sines = cheap smooth noise */
+      const wx = Math.sin(t * c.s1 + c.ph) * 0.085 + Math.sin(t * c.s2 * 1.7 + c.ph * 2.1) * 0.04;
+      const wy = Math.cos(t * c.s2 + c.ph * 1.3) * 0.075 + Math.cos(t * c.s1 * 1.4 + c.ph) * 0.035;
+      /* cursor attraction: nearest clouds lean toward the pointer */
       if (dt > 0) {
-        p.x += p.vx * dt + Math.sin(t * 0.0006 * p.twinkle + p.phase) * 6 * dt;
-        p.y += p.vy * dt * p.depth;
-        /* pointer repulsion + stirring swirl */
-        const dx = p.x - px, dy = p.y - py;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < repelR * repelR && d2 > 0.01) {
-          const d = Math.sqrt(d2), f = (1 - d / repelR) * 130 * dt;
-          p.x += (dx / d) * f - (dy / d) * f * 0.45;
-          p.y += (dy / d) * f + (dx / d) * f * 0.45;
-        }
-        p.vx *= 0.995;
-        if (p.y < -24) Object.assign(p, makeParticle(false));
-        if (p.x < -24) p.x = W + 20; else if (p.x > W + 24) p.x = -20;
+        const cx = (c.x + wx) * W, cy = (c.y + wy) * H;
+        const dx = pointer.x - cx, dy = pointer.y - cy;
+        const d = Math.hypot(dx, dy) || 1;
+        const pull = Math.max(0, 1 - d / (vmax * 0.85));
+        const strength = (pointer.down ? 130 : 78) * pull * pull * c.depth;
+        c.tx = (dx / d) * strength; c.ty = (dy / d) * strength;
+        const ease = 1 - Math.pow(0.02, dt);
+        c.ox += (c.tx - c.ox) * ease;
+        c.oy += (c.ty - c.oy) * ease;
       }
-      const tw = 0.62 + 0.38 * Math.sin(t * 0.0016 * p.twinkle + p.phase);
-      const hue = p.hue + hueShift;
-      if (p.bubble) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${hue},${palette.sat}%,${palette.light}%,${0.055 * tw * alphaScale})`;
-        ctx.fill();
-        ctx.strokeStyle = `hsla(${hue},${palette.sat}%,${palette.light + 8}%,${0.42 * tw * alphaScale})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        /* specular glint, top-left of the bubble */
-        ctx.beginPath();
-        ctx.arc(p.x - p.r * 0.36, p.y - p.r * 0.4, Math.max(1, p.r * 0.2), 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(0,0%,100%,${0.5 * tw * alphaScale})`;
-        ctx.fill();
-      } else {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${hue},${palette.sat}%,${palette.light}%,${0.7 * tw * alphaScale})`;
-        ctx.fill();
-      }
-    }
-    if (connections && dt > 0) {
-      ctx.lineWidth = 1;
-      for (let i = 0; i < particles.length; i++) {
-        const a = particles[i];
-        for (let j = i + 1; j < particles.length; j++) {
-          const b = particles[j];
-          const dx = a.x - b.x, dy = a.y - b.y;
-          if (Math.abs(dx) > 96 || Math.abs(dy) > 96) continue;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < 9216) {
-            ctx.strokeStyle = `rgba(${palette.line},${0.07 * (1 - d2 / 9216) * alphaScale})`;
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-          }
-        }
-      }
-    }
-  }
+      const breathe = 1 + Math.sin(t * 0.00016 + c.ph * 2.7) * 0.09;
+      const x = (c.x + wx) * W + c.ox;
+      const y = (c.y + wy) * H + c.oy;
+      const r = c.r * vmax * breathe;
+      const hue = ((pal.hues[i] % 360) + 360) % 360;
+      const a = c.a * alphaScale * (theme === "dark" ? 0.41 : 0.60);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `hsla(${hue},${pal.sat}%,${pal.light}%,${a})`);
+      g.addColorStop(0.38, `hsla(${hue},${pal.sat}%,${pal.light - 4}%,${a * 0.62})`);
+      g.addColorStop(0.68, `hsla(${hue},${pal.sat - 6}%,${pal.light - 10}%,${a * 0.28})`);
+      g.addColorStop(1, `hsla(${hue},${pal.sat}%,${pal.light}%,0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    });
 
-  function drawRipples(dt) {
-    ripples = ripples.filter((r) => r.alpha > 0.012);
-    for (const r of ripples) {
-      r.r += 300 * dt;
-      r.alpha *= Math.pow(0.16, dt);            /* smooth exponential fade */
-      if (r.r <= 0) continue;
-      ctx.beginPath();
-      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
-      ctx.strokeStyle = `hsla(${r.hue + hueShift},${palette.sat}%,${palette.light + 6}%,${r.alpha * alphaScale})`;
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
+    /* click pulses: gentle expanding color bloom, not an explosion */
+    pulses = pulses.filter((p) => p.alpha > 0.015);
+    for (const p of pulses) {
+      if (dt > 0) { p.r += 260 * dt; p.alpha *= Math.pow(0.12, dt); }
+      const hue = ((pal.hues[p.hueIdx] % 360) + 360) % 360;
+      const g = ctx.createRadialGradient(p.x, p.y, Math.max(0, p.r * 0.55), p.x, p.y, p.r);
+      g.addColorStop(0, `hsla(${hue},${pal.sat}%,${pal.light + 8}%,0)`);
+      g.addColorStop(0.78, `hsla(${hue},${pal.sat}%,${pal.light + 8}%,${p.alpha * 0.5 * alphaScale})`);
+      g.addColorStop(1, `hsla(${hue},${pal.sat}%,${pal.light + 8}%,0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
-    droplets = droplets.filter((d) => d.life > 0.02);
-    for (const d of droplets) {
-      d.x += d.vx * dt; d.y += d.vy * dt;
-      d.vy += 130 * dt;                          /* slight gravity */
-      d.vx *= 0.985; d.vy *= 0.99;
-      d.life *= Math.pow(0.1, dt);
+
+    /* near-invisible dust for depth */
+    ctx.globalCompositeOperation = "source-over";
+    for (const d of dust) {
+      const tw = 0.5 + 0.5 * Math.sin(t * 0.0011 * d.sp + d.ph);
       ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      ctx.fillStyle = `hsla(${d.hue + hueShift},${palette.sat}%,${palette.light + 6}%,${0.65 * d.life * alphaScale})`;
+      ctx.arc(d.x * W, d.y * H, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = theme === "dark"
+        ? `rgba(210,228,255,${0.13 * tw * alphaScale})`
+        : `rgba(70,100,170,${0.10 * tw * alphaScale})`;
       ctx.fill();
     }
   }
 
   function drawStatic() {
-    ctx.clearRect(0, 0, W, H);
-    hueShift = 0;
-    drawParticles(1200, 0);
+    scrollSmooth = scrollP;
+    drawMesh(42000, 0); /* fixed time = composed, beautiful frame */
   }
 
-  /* ---- pointer / touch / tilt input (all passive, never blocks) ---- */
   function onPointerMove(e) {
     pointer.tx = e.clientX; pointer.ty = e.clientY;
     pointer.active = true; pointer.lastMove = performance.now();
@@ -728,10 +718,10 @@ const PROJECTS = [
     pointer.tx = e.clientX; pointer.ty = e.clientY;
     pointer.active = true; pointer.down = true;
     pointer.lastMove = performance.now();
-    glowPulse = 1.35;
+    glowPulse = 1.3;
     if (!(e.target instanceof Element) ||
         !e.target.closest("input, textarea, select")) {
-      spawnRipple(e.clientX, e.clientY, 1);
+      spawnPulse(e.clientX, e.clientY);
     }
   }
   const onPointerUp = () => { pointer.down = false; };
@@ -742,8 +732,6 @@ const PROJECTS = [
     window.addEventListener("pointerup", onPointerUp, { passive: true });
     window.addEventListener("pointercancel", onPointerUp, { passive: true });
     document.documentElement.addEventListener("mouseleave", () => { pointer.active = false; });
-    /* Tilt parallax only where it needs no permission prompt (Android etc.);
-       iOS exposes requestPermission — we never prompt for decoration. */
     if (window.DeviceOrientationEvent &&
         typeof DeviceOrientationEvent.requestPermission !== "function") {
       window.addEventListener("deviceorientation", (e) => {
@@ -764,12 +752,10 @@ const PROJECTS = [
   resize();
 
   if (prefersReducedMotion) {
-    /* Calm static background; still expose stats for verification. */
-    window.__livingBg = { stats: () => ({ ...stats, particles: particles.length, quality }) };
+    window.__livingBg = { stats: () => ({ ...stats, clouds: CLOUDS.length, quality, mesh: true }) };
     return;
   }
 
-  /* ---- main loop with adaptive quality ---- */
   let raf = 0, last = performance.now(), frameEma = 16.7, sinceCheck = 0;
   let lastParX = 99, lastParY = 99, lastScrollP = -1;
 
@@ -781,36 +767,26 @@ const PROJECTS = [
     const dt = dtMs / 1000;
     stats.frames++;
 
-    /* adaptive quality: degrade gracefully instead of janking */
     frameEma = frameEma * 0.95 + Math.min(rawDtMs, 250) * 0.05;
-    if (++sinceCheck >= 200) {
+    if (++sinceCheck >= 240) {
       sinceCheck = 0;
-      if (frameEma > 27 && quality > 0) {
-        quality--;
-        if (quality === 0) connections = false;
-        resize();
-      }
+      if (frameEma > 27 && quality > 0) { quality--; resize(); }
     }
 
-    /* idle wander: the light keeps drifting on its own (alive untouched,
-       and on touch devices before the first stir) */
     if (!pointer.active || now - pointer.lastMove > 3500) {
-      pointer.tx = W / 2 + Math.sin(now * 0.00021) * W * 0.3;
-      pointer.ty = H * 0.42 + Math.cos(now * 0.00016) * H * 0.26;
+      pointer.tx = W / 2 + Math.sin(now * 0.00019) * W * 0.3;
+      pointer.ty = H * 0.42 + Math.cos(now * 0.00015) * H * 0.26;
     }
-    const ease = 1 - Math.pow(0.0018, dt);       /* frame-rate independent lerp */
-    pointer.vx = (pointer.tx - pointer.x) * ease;
-    pointer.vy = (pointer.ty - pointer.y) * ease;
-    pointer.x += pointer.vx;
-    pointer.y += pointer.vy;
+    const ease = 1 - Math.pow(0.0018, dt);
+    pointer.x += (pointer.tx - pointer.x) * ease;
+    pointer.y += (pointer.ty - pointer.y) * ease;
     glowPulse += (1 - glowPulse) * Math.min(1, dt * 5);
-    const targetOpacity = reducedTransparency ? 0 : (pointer.active ? 1 : 0.55);
+    const targetOpacity = reducedTransparency ? 0 : (pointer.active ? 1 : 0.5);
     glowOpacity += (targetOpacity - glowOpacity) * Math.min(1, dt * 3);
 
-    /* scroll parallax + slow hue drift */
     const maxScroll = document.documentElement.scrollHeight - innerHeight;
     scrollP = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0;
-    hueShift = (now * 0.0016 + scrollP * 46) % 360;
+    scrollSmooth += (scrollP - scrollSmooth) * Math.min(1, dt * 2.2);
 
     const parX = W ? (pointer.x / W) * 2 - 1 : 0;
     const parY = H ? (pointer.y / H) * 2 - 1 : 0;
@@ -834,9 +810,7 @@ const PROJECTS = [
       sheenTarget = null;
     }
 
-    ctx.clearRect(0, 0, W, H);
-    drawParticles(now, dt);
-    drawRipples(dt);
+    drawMesh(now, dt);
   }
 
   function start() {
@@ -844,10 +818,7 @@ const PROJECTS = [
     last = performance.now();
     raf = requestAnimationFrame(frame);
   }
-  function stop() {
-    cancelAnimationFrame(raf);
-    raf = 0;
-  }
+  function stop() { cancelAnimationFrame(raf); raf = 0; }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop(); else start();
   });
@@ -855,11 +826,13 @@ const PROJECTS = [
 
   window.__livingBg = {
     stats: () => ({
-      ...stats, particles: particles.length, quality, connections,
-      frameEmaMs: Math.round(frameEma * 10) / 10, dpr,
+      ...stats, clouds: CLOUDS.length, quality, mesh: true,
+      frameEmaMs: Math.round(frameEma * 10) / 10, renderScale: dpr,
+      scrollP: Math.round(scrollSmooth * 1000) / 1000,
+      hues: paletteAt(scrollSmooth).hues.map((h) => Math.round(((h % 360) + 360) % 360)),
       pointer: { x: Math.round(pointer.x), y: Math.round(pointer.y), active: pointer.active },
     }),
-    ripple: (x, y) => spawnRipple(x, y, 1),
+    pulse: (x, y) => spawnPulse(x, y),
   };
 })();
 
