@@ -31,7 +31,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="style.css" />
   <script type="application/ld+json">
@@ -55,10 +55,11 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Living gradient-mesh backdrop (preview): huge soft color clouds
-       melting into each other on canvas, plus a soft bloom that follows
-       the pointer. All decorative: aria-hidden,
-       pointer-events none, calmed by prefers-reduced-motion. -->
+  <!-- Thermal gradient backdrop (preview): flowing molten thermal
+       waves on canvas; the cursor is a heat source that warms the
+       colors toward yellow/white, cooling back to navy behind it.
+       Decorative: aria-hidden, pointer-events none,
+       calmed by prefers-reduced-motion. -->
   <div class="aurora" aria-hidden="true">
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
@@ -122,7 +123,7 @@
       <div class="hero-copy reveal">
         <p class="availability glass-chip"><span class="dot" aria-hidden="true"></span> Open to IT support &amp; junior developer roles</p>
         <p class="eyebrow">Hi, I&rsquo;m</p>
-        <h1 class="hero-name" id="name">Abdellah Rahil</h1>
+        <h1 class="hero-name" id="name" aria-label="Abdellah Rahil"><span class="name-hot" aria-hidden="true">Abdellah</span><span class="name-outline" aria-hidden="true">Rahil</span></h1>
         <p class="hero-role">
           <span id="roleText">IT Support Specialist</span><span class="caret" aria-hidden="true"></span>
         </p>
